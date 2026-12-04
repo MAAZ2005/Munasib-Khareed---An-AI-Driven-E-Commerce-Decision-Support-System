@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, model_validator
 
 #: Repository-relative location of the editable About content.
 DEFAULT_ABOUT_PATH = Path(__file__).resolve().parents[1] / "configs" / "about.yaml"
@@ -34,12 +34,16 @@ class AboutMember(BaseModel):
     Attributes:
         name: Full name; must not be blank.
         registration: University registration number; must not be blank.
-        role: Optional role, e.g. ``"Leader"``.
+        role: Optional role label.
+        responsibilities: Optional list of owned work-breakdown items.
+        stages: Optional list of owned pipeline stage names.
     """
 
     name: str = Field(min_length=1)
     registration: str = Field(min_length=1)
     role: str | None = None
+    responsibilities: list[str] = Field(default_factory=list)
+    stages: list[str] = Field(default_factory=list)
 
 
 class AboutConfig(BaseModel):
@@ -48,11 +52,13 @@ class AboutConfig(BaseModel):
     Attributes:
         title: Full project title.
         supervisor: Supervisor's name.
+        supervisor_role: Optional supervisor role label.
         members: Project members (at least one).
         department: Department / campus line.
         programme: Degree, project type and session line.
         description: Short description of what the system does.
         pipeline: Ordered pipeline stage names.
+        stage_details: Optional mapping from pipeline stage name to factual summary.
         technologies: Technology list.
         dataset_citation: Dataset citation text.
         notice: Academic-prototype / placeholder notice.
@@ -60,14 +66,33 @@ class AboutConfig(BaseModel):
 
     title: str = Field(min_length=1)
     supervisor: str = Field(min_length=1)
+    supervisor_role: str | None = None
     members: list[AboutMember] = Field(min_length=1)
     department: str = Field(min_length=1)
     programme: str = Field(min_length=1)
     description: str = Field(min_length=1)
     pipeline: list[str] = Field(min_length=1)
+    stage_details: dict[str, str] = Field(default_factory=dict)
     technologies: list[str] = Field(min_length=1)
     dataset_citation: str = Field(min_length=1)
     notice: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _validate_stage_references(self) -> AboutConfig:
+        """Ensure member stages and stage_details keys all exist in pipeline."""
+        valid_stages = {stage.strip() for stage in self.pipeline if stage.strip()}
+        for member in self.members:
+            unknown = [s for s in member.stages if s not in valid_stages]
+            if unknown:
+                raise ValueError(
+                    f"Member {member.name!r} references unknown pipeline stage(s): {unknown}"
+                )
+        unknown_details = [k for k in self.stage_details if k not in valid_stages]
+        if unknown_details:
+            raise ValueError(
+                f"stage_details contains unknown pipeline stage(s): {unknown_details}"
+            )
+        return self
 
 
 def format_pipeline(stages: list[str]) -> str:

@@ -383,12 +383,19 @@ running (`make run-api` and `make run-ui`) and confirm every step.
 ### About (`About.py`)
 
 - [ ] The header **About** link opens it (no product needs to be selected).
-- [ ] It shows the exact title, the supervisor, the three members with their
-      registration numbers and the **Leader** role, the department and the programme
-      line.
-- [ ] It shows the pipeline one-liner
+- [ ] The hero banner displays the project title, description, and computed stat tiles
+      (team members, pipeline stages, core technologies).
+- [ ] The **Team** tab shows the Project Supervisor card, one card per member with
+      initials avatar, registration number, full **role** badge, responsibilities, and
+      owned pipeline stage chips (with a highlight on the **Team Leader** card), plus
+      the "Roles at a glance" table, interactive `about_role_filter`, department, and
+      programme lines.
+- [ ] The **How it works** tab shows the pipeline one-liner
       (`Data -> Intelligence -> Evidence -> Risk -> Decision -> Explanation -> Alternatives -> Consumer Verdict`),
-      the technology list, the dataset citation and the academic-prototype notice.
+      styled stage chips, and the interactive stage explorer (`about_stage_select`)
+      mapping each stage to its description and owner(s).
+- [ ] The **Technology** and **Data & Notice** tabs show the technology list/chips,
+      dataset citation, and academic-prototype notice.
 - [ ] It contains **no** email address or phone number (search the page text for `@`).
 
 ---
@@ -414,9 +421,9 @@ third-party marketplace name, logo or asset anywhere, and nothing is hotlinked.
   committed local PNG (`app/assets/logo.png`).
 - The header band is styled with a **key-based CSS class**
   (`st.container(key="mk_header")` → `.st-key-mk_header`), so no fragile DOM
-  selectors are needed. The navy band (`HEADER_BACKGROUND`) carries light text
-  (`HEADER_TEXT`), and the logo reads as a light chip on it because the PNG is
-  dark-on-white.
+  selectors are needed. The Indigo Aurora gradient band (`#0F172A` → `#312E81` → `#5B21B6`)
+  carries light text (`HEADER_TEXT`), and the logo reads as a light chip on it because
+  the PNG is dark-on-white.
 
 ### The single accent color rule
 

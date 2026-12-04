@@ -8,7 +8,17 @@ port = 8501
 
 [theme]
 primaryColor = "#4338ca"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f8f9fa"
-textColor = "#1e293b"
+backgroundColor = "#F3F4FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1E293B"
 font = "sans serif"
+dataframeHeaderBackgroundColor = "#0F1D45"
+dataframeHeaderTextColor = "#FFFFFF"
+dataframeBorderColor = "#CBD5E1"
+
+[theme.sidebar]
+backgroundColor = "#0F1D45"
+secondaryBackgroundColor = "#1B2A5E"
+textColor = "#FFFFFF"
+linkColor = "#C7D2FE"
+borderColor = "#2B3A70"

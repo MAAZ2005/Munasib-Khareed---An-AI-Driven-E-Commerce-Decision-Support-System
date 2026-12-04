@@ -59,7 +59,14 @@ def test_real_config_loads_the_team_and_technologies() -> None:
     ]
     registrations = {member.registration for member in config.members}
     assert registrations == {"23K-2052", "23K-0503", "23K-0819"}
-    assert [member.role for member in config.members if member.role] == ["Leader"]
+    assert [member.role for member in config.members] == [
+        "Team Leader · Risk, Decision & Explainability Engineer",
+        "NLP & Review Intelligence Engineer",
+        "Data & Product Intelligence Engineer · Integration and QA Lead",
+    ]
+    assert config.supervisor_role == "Project Supervisor"
+    assert all(member.responsibilities and member.stages for member in config.members)
+    assert set(config.stage_details) == set(config.pipeline)
     assert config.technologies[:3] == ["Python", "PyTorch", "spaCy"]
     assert "FAST National University" in config.department
 
@@ -151,3 +158,36 @@ def test_malformed_yaml_syntax_raises_config_error(tmp_path: Path) -> None:
 
     with pytest.raises(AboutConfigError):
         load_about_config(target)
+
+
+def test_optional_about_fields_have_safe_defaults(tmp_path: Path) -> None:
+    """An older YAML without supervisor_role, responsibilities, stages, or stage_details validates."""
+    payload = _base_payload()
+    payload.pop("supervisor_role", None)
+    payload.pop("stage_details", None)
+    for member in payload["members"]:
+        member.pop("responsibilities", None)
+        member.pop("stages", None)
+
+    config = load_about_config(_write(tmp_path, payload))
+    assert config.supervisor_role is None
+    assert config.stage_details == {}
+    assert all(m.responsibilities == [] and m.stages == [] for m in config.members)
+
+
+def test_unknown_member_stage_is_rejected(tmp_path: Path) -> None:
+    """A member stage not listed in pipeline fails validation."""
+    payload = _base_payload()
+    payload["members"][0]["stages"] = ["NonexistentStage"]
+
+    with pytest.raises(AboutConfigError):
+        load_about_config(_write(tmp_path, payload))
+
+
+def test_unknown_stage_detail_key_is_rejected(tmp_path: Path) -> None:
+    """A stage_details key not listed in pipeline fails validation."""
+    payload = _base_payload()
+    payload["stage_details"]["NonexistentStage"] = "Should fail."
+
+    with pytest.raises(AboutConfigError):
+        load_about_config(_write(tmp_path, payload))

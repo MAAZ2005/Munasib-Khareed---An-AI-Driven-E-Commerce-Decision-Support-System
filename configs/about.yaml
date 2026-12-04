@@ -10,15 +10,46 @@
 title: "Munasib Khareed: An AI Driven E-Commerce Decision Support System"
 
 supervisor: "Mr. Ubaid Aftab Chawla"
+supervisor_role: "Project Supervisor"
 
 members:
   - name: "Muhammad Maaz Nizami"
     registration: "23K-2052"
-    role: "Leader"
+    role: "Team Leader · Risk, Decision & Explainability Engineer"
+    responsibilities:
+      - "Consumer Risk Engine"
+      - "Fuzzy Logic implementation"
+      - "TOPSIS decision module"
+      - "SHAP and Explainable AI"
+      - "Dashboard and visualization"
+    stages:
+      - "Risk"
+      - "Decision"
+      - "Explanation"
+      - "Consumer Verdict"
   - name: "Muhammad Shehryar Choudhary"
     registration: "23K-0503"
+    role: "NLP & Review Intelligence Engineer"
+    responsibilities:
+      - "Review preprocessing pipeline"
+      - "Sentiment analysis using PyTorch"
+      - "Aspect extraction and review intelligence"
+      - "Model evaluation and optimization"
+    stages:
+      - "Intelligence"
+      - "Evidence"
   - name: "Abuzar Ali"
     registration: "23K-0819"
+    role: "Data & Product Intelligence Engineer · Integration and QA Lead"
+    responsibilities:
+      - "Dataset selection, exploration and preprocessing"
+      - "Product Intelligence Module"
+      - "System integration"
+      - "Final testing and documentation"
+    stages:
+      - "Data"
+      - "Intelligence"
+      - "Alternatives"
 
 department: >-
   Department of Computer Science, FAST School of Computing,
@@ -42,6 +73,16 @@ pipeline:
   - "Explanation"
   - "Alternatives"
   - "Consumer Verdict"
+
+stage_details:
+  Data: "Ingests, validates, and preprocesses the UCSD Amazon Review Data (2018) subset into the SQLite serving cache."
+  Intelligence: "Extracts product metadata profiles, DistilBERT sentiment predictions, and spaCy aspect-level polarity."
+  Evidence: "Computes credibility indicators including review depth, verified-purchase ratio, and helpfulness signals."
+  Risk: "Evaluates consumer risk on a 0-100 scale using fuzzy-logic inference over quality, reliability, and feedback signals."
+  Decision: "Applies vector-normalized TOPSIS multi-criteria ranking against category peers and related alternatives."
+  Explanation: "Fits a surrogate regressor and computes SHAP feature attributions with reported surrogate fidelity."
+  Alternatives: "Identifies higher-confidence substitute products from also_bought and also_viewed category links."
+  Consumer Verdict: "Synthesizes the final CONSIDER, CONSIDER WITH CAUTION, or CONSUMER RISK verdict with evidence guardrails."
 
 technologies:
   - "Python"

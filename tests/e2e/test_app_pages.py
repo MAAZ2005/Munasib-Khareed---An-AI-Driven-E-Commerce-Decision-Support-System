@@ -698,14 +698,17 @@ def test_about_page_renders_the_team_and_publishes_no_contact_details() -> None:
     assert "Munasib Khareed: An AI Driven E-Commerce Decision Support System" in text
     assert "Mr. Ubaid Aftab Chawla" in text
 
-    # Members, registration numbers, and Leader role
+    # Members, registration numbers, and full roles
     assert "Muhammad Maaz Nizami" in text
     assert "23K-2052" in text
     assert "Leader" in text
+    assert "Team Leader · Risk, Decision & Explainability Engineer" in text
     assert "Muhammad Shehryar Choudhary" in text
     assert "23K-0503" in text
+    assert "NLP & Review Intelligence Engineer" in text
     assert "Abuzar Ali" in text
     assert "23K-0819" in text
+    assert "Data & Product Intelligence Engineer · Integration and QA Lead" in text
 
     # Academic information
     assert "Department of Computer Science" in text
@@ -739,6 +742,27 @@ def test_about_page_renders_the_team_and_publishes_no_contact_details() -> None:
     # Absence of email addresses and phone numbers / runs of 8+ digits
     assert "@" not in text, "the About page must publish no email address"
     assert re.search(r"\d{8,}", text) is None, "the About page must contain no long digit run"
+
+
+def test_about_page_interactive_role_filter_and_stage_explorer() -> None:
+    """The About page role filter and pipeline stage explorer update rendered details."""
+    at = AppTest.from_file(_app_path("app/pages/About.py")).run(
+        timeout=e2e.apptest_timeout()
+    )
+    assert not at.exception, at.exception
+
+    role_radio = next(r for r in at.radio if r.key == "about_role_filter")
+    role_radio.set_value("Abuzar Ali").run(timeout=e2e.apptest_timeout())
+    assert not at.exception, at.exception
+    text_after_role = _page_text(at)
+    assert "Integration and QA Lead" in text_after_role
+
+    stage_radio = next(r for r in at.radio if r.key == "about_stage_select")
+    stage_radio.set_value("Intelligence").run(timeout=e2e.apptest_timeout())
+    assert not at.exception, at.exception
+    text_after_stage = _page_text(at)
+    assert "Muhammad Shehryar Choudhary" in text_after_stage
+    assert "Abuzar Ali" in text_after_stage
 
 
 def test_home_page_icon_configured() -> None:
